@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Flame & Grill | Restaurant Ordering</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.2s, border-color 0.2s;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding-bottom: 2rem;
+        }
+
+        :root {
+            --bg-primary: #fef9f0;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1e1e2a;
+            --text-secondary: #4a4a5a;
+            --accent: #e67e22;
+            --accent-hover: #d35400;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+            --header-bg: rgba(255,255,245,0.95);
+            --footer-bg: #f1f2f6;
+        }
+
+        body.dark {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e2a;
+            --bg-card: #2d2d3a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #b0b0c0;
+            --accent: #f39c12;
+            --accent-hover: #e67e22;
+            --border: #3a3a4a;
+            --shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            --header-bg: rgba(30,30,42,0.95);
+            --footer-bg: #1a1a24;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.2rem;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            padding: 0.8rem 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), #f1c40f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+        }
+
+        .theme-toggle, .cart-icon {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 0.5rem 0.9rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .cart-icon {
+            position: relative;
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .cart-count {
+            background: var(--accent);
+            color: white;
+            border-radius: 30px;
+            padding: 0.1rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .offers {
+            background: linear-gradient(120deg, #f9a82620, #ff8c4220);
+            border-radius: 28px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border);
+        }
+
+        .offers h2 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .offer-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.8rem;
+        }
+        .offer-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            object-fit: cover;
+        }
+        .offer-info {
+            flex: 1;
+        }
+        .offer-price {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .categories {
+            display: flex;
+            gap: 0.7rem;
+            overflow-x: auto;
+            padding: 0.5rem 0 1rem;
+            scrollbar-width: thin;
+        }
+
+        .cat-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .cat-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        /* Products grid: default 2 columns on mobile, more on larger */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1.8rem 0;
+        }
+
+        @media (min-width: 680px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.6rem;
+            }
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .product-info {
+            padding: 0.8rem;
+        }
+
+        .product-title {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1rem;
+            align-items: center;
+        }
+
+        .fav-icon {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #ccc;
+        }
+        .fav-icon.favorited {
+            color: #e63946;
+        }
+
+        .product-price {
+            margin: 0.4rem 0;
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .product-options {
+            margin: 0.5rem 0;
+        }
+
+        .option-select {
+            width: 100%;
+            padding: 0.4rem;
+            border-radius: 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background: var(--accent);
+            border: none;
+            padding: 0.5rem;
+            border-radius: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 1000;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.3);
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            border-left: 1px solid var(--border);
+        }
+
+        .cart-overlay.open {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .cart-total {
+            font-weight: 800;
+            font-size: 1.2rem;
+            border-top: 2px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .checkout-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 60px;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        .footer {
+            background: var(--footer-bg);
+            border-radius: 30px 30px 0 0;
+            padding: 2rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .map {
+            border-radius: 24px;
+            overflow: hidden;
+            margin: 1rem 0;
+            height: 200px;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <div class="logo">
+            <h1>🔥 Flame & Grill</h1>
+            <p>Premium taste • Dubai</p>
+        </div>
+        <div class="header-actions">
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </div>
+            <div class="cart-icon" id="openCartBtn">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="offers">
+        <h2><i class="fas fa-tags"></i> Today’s Special Deal</h2>
+        <div class="offer-card" id="offerCard">
+            <img class="offer-img" id="offerImg" src="https://studio.alpando.com/wp-content/uploads/2026/04/Signature-Burger.jpg" alt="Offer">
+            <div class="offer-info">
+                <strong>🔥 Double Smash Burger + Mango Juice</strong><br>
+                <span style="font-size:0.9rem;">Burger (Jumbo) + 500ml fresh juice</span>
+            </div>
+            <div class="offer-price">29.99 AED <span style="text-decoration:line-through; font-size:0.8rem;">45.00 AED</span></div>
+            <button class="add-to-cart" style="width:auto; padding:0.5rem 1rem;" id="addOfferBtn">Grab Deal</button>
+        </div>
+    </div>
+
+    <div class="categories" id="categoriesContainer"></div>
+    <div id="productsGrid" class="products-grid"></div>
+</main>
+
+<div id="cartSidebar" class="cart-overlay">
+    <div class="cart-header">
+        <h3><i class="fas fa-bag-shopping"></i> Your Order</h3>
+        <i class="fas fa-times" id="closeCartBtn" style="font-size:1.5rem; cursor:pointer;"></i>
+    </div>
+    <div id="cartItemsList" class="cart-items">Cart is empty</div>
+    <div class="cart-total" id="cartTotalPrice">Total: 0.00 AED</div>
+    <button class="checkout-btn" id="checkoutBtn"><i class="fab fa-whatsapp"></i> Send Order via WhatsApp</button>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <div class="map">
+            <iframe width="100%" height="100%" frameborder="0" style="border:0; height:200px;" 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3610.1786534495045!2d55.27437639999999!3d25.197197!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5f43348a67e24b%3A0xff45e502e1ceb7e2!2z2KjYsdisINiu2YTZitmB2Kk!5e0!3m2!1sar!2sae!4v1776001278530!5m2!1sar!2sae" 
+                allowfullscreen="" loading="lazy"></iframe>
+        </div>
+        <div class="contact-info">
+            <i class="fas fa-phone-alt"></i> <a href="tel:+971503647668" style="color:var(--text-primary); text-decoration:none;">+971 50 364 7668</a>
+            <i class="fab fa-whatsapp"></i> <a href="https://wa.me/971503647668" style="color:var(--text-primary);">WhatsApp</a>
+            <i class="fas fa-map-marker-alt"></i> Dubai Marina - Walk, UAE
+        </div>
+        <p style="text-align:center; font-size:0.75rem;">© Flame & Grill — Premium taste delivered</p>
+    </div>
+</footer>
+
+<script>
+    // Helper to get direct image URL from Google Drive share link or file ID
+    function getDriveImageUrl(input) {
+        if (!input) return "https://picsum.photos/300/180?random=1";
+        // if already a direct link
+        if (input.includes("uc?export=view") || input.includes("drive.google.com/uc")) return input;
+        // extract ID from standard share link
+        const match = input.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+            return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+        }
+        // if it's just an ID
+        if (input.length > 10 && !input.includes("http")) {
+            return `https://drive.google.com/uc?export=view&id=${input}`;
+        }
+        return input;
+    }
+
+    // Products with corrected image URLs (use your ID)
+    const products = [
+        { id: 1, name: "🥩 Mix Grill Platter", basePrice: 28.99, category: "grill", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Mix-Grill-Platter.jpg", options: [{label:"Regular", priceAdd:0},{label:"Large", priceAdd:6}] },
+        { id: 2, name: "🍗 Chicken Shawarma", basePrice: 4.99, category: "shawarma", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Chicken-Shawarma.jpg", options: [{label:"Normal", priceAdd:0},{label:"Jumbo", priceAdd:2.5}] },
+        { id: 3, name: "🍕 Margherita Pizza", basePrice: 9.99, category: "pizza", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Margherita-Pizza.jpg", options: [{label:"Small (6 slices)", priceAdd:0},{label:"Medium (8 slices)", priceAdd:4},{label:"Large (12 slices)", priceAdd:8}] },
+        { id: 4, name: "🥤 Fresh Orange Juice", basePrice: 3.99, category: "juice", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Fresh-Orange-Juice.jpg", options: [{label:"Regular", priceAdd:0},{label:"Large +1 AED", priceAdd:1}] },
+        { id: 5, name: "🍔 Signature Burger", basePrice: 8.49, category: "burger", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Signature-Burger.jpg", options: [{label:"Regular", priceAdd:0},{label:"Jumbo (double patty)", priceAdd:3.5}] },
+        { id: 6, name: "🍢 Beef Kofta", basePrice: 12.5, category: "grill", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Beef-Kofta.jpg", options: [{label:"2 skewers", priceAdd:0},{label:"4 skewers", priceAdd:6}] },
+        { id: 7, name: "🧋 Mango Lassi", basePrice: 4.5, category: "juice", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Mango-Lassi.jpg", options: [{label:"Small", priceAdd:0},{label:"Large", priceAdd:1.5}] },
+        { id: 8, name: "🌯 Chicken Fatteh", basePrice: 10.99, category: "shawarma", img: "https://studio.alpando.com/wp-content/uploads/2026/04/Chicken-Fatteh.jpg", options: [{label:"Regular", priceAdd:0}] }
+    ];
+
+    // Process images to direct links
+    products.forEach(p => { p.img = getDriveImageUrl(p.img); });
+
+    const categories = ["all", "grill", "shawarma", "pizza", "juice", "burger"];
+    let currentCategory = "all";
+    let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+    let cart = JSON.parse(localStorage.getItem("restaurantCart")) || [];
+
+    function saveCart() { localStorage.setItem("restaurantCart", JSON.stringify(cart)); updateCartUI(); }
+    function saveFavs() { localStorage.setItem("favorites", JSON.stringify(favorites)); renderProducts(); }
+
+    function updateCartUI() {
+        const cartCountSpan = document.getElementById("cartCount");
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartCountSpan.innerText = totalItems;
+        renderCartSidebar();
+    }
+
+    function renderCartSidebar() {
+        const container = document.getElementById("cartItemsList");
+        if (!container) return;
+        if (cart.length === 0) { container.innerHTML = "<p>Cart is empty 🛒</p>"; document.getElementById("cartTotalPrice").innerHTML = "Total: 0.00 AED"; return; }
+        let html = "";
+        let total = 0;
+        cart.forEach((item, idx) => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            html += `<div class="cart-item">
+                        <div><strong>${item.name}</strong> ${item.option ? `(${item.option})` : ""}<br>${item.price.toFixed(2)} AED x ${item.quantity}</div>
+                        <div>${itemTotal.toFixed(2)} AED <i class="fas fa-trash-alt" style="color:#e74c3c; margin-left:8px; cursor:pointer;" onclick="removeFromCart(${idx})"></i></div>
+                    </div>`;
+        });
+        container.innerHTML = html;
+        document.getElementById("cartTotalPrice").innerHTML = `Total: ${total.toFixed(2)} AED`;
+    }
+
+    function removeFromCart(index) { cart.splice(index,1); saveCart(); renderCartSidebar(); updateCartUI(); }
+    
+    function addToCart(product, selectedOptionLabel, finalPrice) {
+        const existing = cart.find(item => item.id === product.id && item.option === selectedOptionLabel);
+        if (existing) existing.quantity++;
+        else cart.push({ id: product.id, name: product.name, option: selectedOptionLabel, price: finalPrice, quantity: 1 });
+        saveCart();
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById("productsGrid");
+        let filtered = products.filter(p => currentCategory === "all" ? true : p.category === currentCategory);
+        grid.innerHTML = filtered.map(prod => {
+            const isFav = favorites.includes(prod.id);
+            const optionHtml = `<select class="option-select" data-id="${prod.id}">` + 
+                prod.options.map(opt => `<option value='${opt.label}' data-add='${opt.priceAdd}'>${opt.label} (+${opt.priceAdd} AED)</option>`).join('') + 
+                `</select>`;
+            return `
+            <div class="product-card">
+                <img class="product-img" src="${prod.img}" alt="${prod.name}" onerror="this.src='https://picsum.photos/300/180?random=${prod.id}'">
+                <div class="product-info">
+                    <div class="product-title">
+                        <span>${prod.name}</span>
+                        <i class="fas fa-heart fav-icon ${isFav ? 'favorited' : ''}" data-id="${prod.id}"></i>
+                    </div>
+                    <div class="product-price">From ${prod.basePrice.toFixed(2)} AED</div>
+                    <div class="product-options">${optionHtml}</div>
+                    <button class="add-to-cart" data-id="${prod.id}"><i class="fas fa-cart-plus"></i> Add To CArt</button>
+                </div>
+            </div>`;
+        }).join('');
+        
+        document.querySelectorAll('.fav-icon').forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(icon.dataset.id);
+                if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+                else favorites.push(id);
+                saveFavs();
+                if (favorites.includes(id)) icon.classList.add('favorited');
+                else icon.classList.remove('favorited');
+            });
+        });
+        
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const prodId = parseInt(btn.dataset.id);
+                const product = products.find(p => p.id === prodId);
+                const selectElem = btn.closest('.product-card')?.querySelector('.option-select');
+                if (selectElem) {
+                    const selectedOption = selectElem.options[selectElem.selectedIndex];
+                    const optLabel = selectedOption.value;
+                    const addPrice = parseFloat(selectedOption.dataset.add);
+                    const finalPrice = product.basePrice + addPrice;
+                    addToCart(product, optLabel, finalPrice);
+                } else { addToCart(product, product.options[0].label, product.basePrice); }
+            });
+        });
+    }
+
+    function addOfferToCart() {
+        const burger = products.find(p => p.name.includes("Burger"));
+        const juice = products.find(p => p.name.includes("Orange Juice"));
+        if (burger && juice) {
+            addToCart(burger, "Jumbo (double patty)", burger.basePrice + 3.5);
+            addToCart(juice, "Large +1 AED", juice.basePrice + 1);
+        } else { alert("Offer items not found"); }
+    }
+
+    function checkout() {
+        if (cart.length === 0) { alert("Cart is empty ."); return; }
+        let message = "🍔 *Flame & Grill Order* 🍟\n";
+        let total = 0;
+        cart.forEach(item => {
+            let subtotal = item.price * item.quantity;
+            total += subtotal;
+            message += `• ${item.name} ${item.option ? `(${item.option})` : ""} x${item.quantity} = ${subtotal.toFixed(2)} AED\n`;
+        });
+        message += `\n*Total: ${total.toFixed(2)} AED*\n📍 Dubai Marina\n📞 +971503647668`;
+        const encoded = encodeURIComponent(message);
+        window.open(`https://wa.me/971503647668?text=${encoded}`, '_blank');
+    }
+
+    function initTheme() {
+        const saved = localStorage.getItem("theme");
+        if (saved === "dark") document.body.classList.add("dark");
+        document.getElementById("themeToggle").addEventListener("click", () => {
+            document.body.classList.toggle("dark");
+            localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+        });
+    }
+
+    function renderCategories() {
+        const container = document.getElementById("categoriesContainer");
+        container.innerHTML = categories.map(cat => `<button class="cat-btn ${currentCategory === cat ? 'active' : ''}" data-cat="${cat}">${cat.toUpperCase()}</button>`).join('');
+        document.querySelectorAll(".cat-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                currentCategory = btn.dataset.cat;
+                renderCategories();
+                renderProducts();
+            });
+        });
+    }
+
+    function cartSidebarControls() {
+        const sidebar = document.getElementById("cartSidebar");
+        document.getElementById("openCartBtn").addEventListener("click", () => sidebar.classList.add("open"));
+        document.getElementById("closeCartBtn").addEventListener("click", () => sidebar.classList.remove("open"));
+        document.getElementById("checkoutBtn").addEventListener("click", () => { checkout(); sidebar.classList.remove("open"); });
+    }
+
+    function init() {
+        renderCategories();
+        renderProducts();
+        updateCartUI();
+        initTheme();
+        cartSidebarControls();
+        document.getElementById("addOfferBtn").addEventListener("click", addOfferToCart);
+    }
+    init();
+</script>
+</body>
+</html>
